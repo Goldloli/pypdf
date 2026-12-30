@@ -21,7 +21,6 @@ from pypdf.generic import (
 
 from .._cmap import get_encoding, load_fonttools_table
 from .._codecs import encoding_dict_from_named_encoding
-from .._codecs.adobe_glyphs import adobe_glyphs
 from .._utils import logger_warning
 from ..constants import FontFlags
 from ..errors import LimitReachedError, PdfReadError
@@ -450,6 +449,7 @@ class Font:
         cls,
         pdf_font_dict: DictionaryObject,
     ) -> Font:
+        from pypdf._codecs.adobe_glyphs import adobe_glyphs  # noqa: PLC0415
         from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS  # noqa: PLC0415
 
         # Can collect base_font, name and encoding directly from font resource.
@@ -927,6 +927,8 @@ class Font:
             })
 
         # Fallback: Return a font resource for one of the 14 Adobe Core fonts.
+        from pypdf._codecs.adobe_glyphs import adobe_glyphs  # noqa: PLC0415
+
         win_ansi_encoding = encoding_dict_from_named_encoding("cp1252")
         differences_list: list[NumberObject | NameObject] = []
         reverse_adobe_glyphs = {value: key for key, value in adobe_glyphs.items()}

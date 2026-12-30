@@ -1,4 +1,3 @@
-from .adobe_glyphs import adobe_glyphs
 from .pdfdoc import _pdfdoc_encoding
 from .std import _std_encoding
 from .symbol import _symbol_encoding
@@ -54,6 +53,5 @@ __all__ = [
     "_symbol_encoding",
     "_win_encoding",
     "_zapfding_encoding",
-    "adobe_glyphs",
     "charset_encoding",
 ]

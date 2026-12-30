@@ -8,7 +8,6 @@ from operator import attrgetter
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 from .._codecs import encoding_dict_from_named_encoding
-from .._codecs.core_font_metrics import CORE_FONT_METRICS
 from .._page import Transformation
 from .._utils import is_char_rtl, logger_warning
 from ..constants import AnnotationDictionaryAttributes, BorderStyles, FieldDictionaryAttributes, PageAttributes
@@ -585,6 +584,8 @@ class TextStreamAppearance(BaseStreamAppearance):
             acro_form: DictionaryObject,
             text: str
         ) -> tuple[str, Font]:
+        from .._codecs.core_font_metrics import CORE_FONT_METRICS  # noqa: PLC0415
+
         # Try to find a resource dictionary for the font by examining the annotation and, if that fails,
         # the AcroForm resources dictionary
         acro_form_resources: Any = cast(

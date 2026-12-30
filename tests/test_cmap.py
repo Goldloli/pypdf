@@ -1,6 +1,8 @@
 """Test the pypdf_cmap module."""
 import re
+import subprocess
 import sys
+import textwrap
 from io import BytesIO
 from unittest import mock
 
@@ -41,7 +43,7 @@ from pypdf.generic import (
 )
 from pypdf.generic._font import HAS_FONTTOOLS, Font, FontDescriptor
 
-from . import RESOURCE_ROOT, get_data_from_url
+from . import RESOURCE_ROOT, get_data_from_url, get_subprocess_environment
 from .test_text_extraction import _page_with_helvetica
 
 if HAS_FONTTOOLS:
@@ -1565,3 +1567,43 @@ def test__derive_encoding_from_truetype_font_file__windows_symbol_macintosh_glyp
         list(standardGlyphOrder),
     )
     assert _derive_encoding_from_truetype_font_file(font_data) == {0xC7: "«"}
+
+
+def test_default_tables_are_not_built_at_import_time() -> None:
+    """Check that importing pypdf does not build the Adobe Glyph List or the core font metrics.
+
+    Both tables are large literals, and building them costs more than the rest of pypdf at
+    import time. They have to stay lazily loaded, but remain reachable from the module that
+    owns them.
+    """
+    script = textwrap.dedent(
+        """
+        import sys
+
+        import pypdf
+        from pypdf import PdfWriter
+
+        assert "pypdf._codecs.adobe_glyphs" not in sys.modules
+        assert "pypdf._codecs.core_font_metrics" not in sys.modules
+
+        from pypdf._codecs.adobe_glyphs import adobe_glyphs
+        from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS
+
+        assert adobe_glyphs["/A"] == "A"
+        assert "Helvetica" in CORE_FONT_METRICS
+
+        writer = PdfWriter()
+        writer.add_blank_page(100, 100)
+        print("ok")
+        """
+    )
+    result = subprocess.run(  # noqa: S603  # We have the control here.
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=get_subprocess_environment(),
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "ok"

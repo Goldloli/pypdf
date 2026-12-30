@@ -6,7 +6,7 @@ from hashlib import sha256
 from io import BytesIO
 from typing import TYPE_CHECKING, Any, Union, cast
 
-from ._codecs import adobe_glyphs, charset_encoding
+from ._codecs import charset_encoding
 from ._utils import logger_error, logger_warning
 from .constants import FontFlags
 from .errors import LimitReachedError, PdfReadError
@@ -569,6 +569,8 @@ def _parse_encoding_from_embedded_font(
 
 
 def _glyph_name_to_unicode(glyph_name: str) -> str | None:
+    from ._codecs.adobe_glyphs import adobe_glyphs  # noqa: PLC0415
+
     try:
         return adobe_glyphs[glyph_name]
     except KeyError:
@@ -693,6 +695,8 @@ def _resolve_ttf_char_code(char_code: int, glyph_name: str, encoding: str | None
     # .notdef glyph, and it will generate a glyph name for an unnamed glyph.
     if char_code >= 256:
         return None
+    from ._codecs.adobe_glyphs import adobe_glyphs  # noqa: PLC0415
+
     if (unipoint := adobe_glyphs.get(f"/{glyph_name}")):
         return unipoint
     if encoding is None:
@@ -716,6 +720,9 @@ def _has_standard_macintosh_glyph_order(
     the codes have to keep the reading they had before.
     """
     from fontTools.ttLib.standardGlyphOrder import standardGlyphOrder  # noqa: PLC0415
+
+    from ._codecs.adobe_glyphs import adobe_glyphs  # noqa: PLC0415
+
     glyph_order = tt_font_object.getGlyphOrder()
     gid_by_glyph_name = {glyph_name: gid for gid, glyph_name in enumerate(glyph_order)}
     has_code = False
